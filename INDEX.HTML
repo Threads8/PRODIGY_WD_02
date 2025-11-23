@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#1E202A]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Stopwatch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        html {
+            
+            font-family: 'Inter', sans-serif;
+        }
+        
+       
+        .font-timer {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        
+        .lap-item {
+            border-bottom: 1px solid #374151; /* gray-700 */
+        }
+        .lap-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col items-center justify-center text-white p-4 overflow-hidden">
+
+    <div class="flex flex-col items-center justify-center w-full max-w-3xl mx-auto">
+        
+        
+        <h1 class="text-3xl font-bold text-center text-white mb-2">Online Stopwatch</h1>
+        <p class="text-gray-400 text-sm mb-12 md:mb-16 max-w-md text-center">
+            Enjoy a free online stopwatch that is quick, easy to use!
+        </p>
+
+        
+        <div class="flex items-end justify-center text-white font-bold mb-12 md:mb-16 font-timer" style="line-height: 0.9;">
+            <span id="minutes" class="text-8xl sm:text-9xl md:text-[10rem] tracking-wider">00</span>
+            <span class="text-2xl sm:text-3xl md:text-4xl mx-2 sm:mx-4">M</span>
+            <span id="seconds" class="text-8xl sm:text-9xl md:text-[10rem] tracking-wider">00</span>
+            <span class="text-2xl sm:text-3xl md:text-4xl mx-2 sm:mx-4">S</span>
+            <span id="centiseconds" class="text-5xl sm:text-6xl md:text-7xl tracking-wider">00</span>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="flex items-center justify-center gap-10 md:gap-16 w-full max-w-lg mb-12">
+            <!-- Lap Button -->
+            <button id="btn-lap" class="text-gray-500 hover:text-white text-xl md:text-2xl font-bold tracking-wider transition-all disabled:opacity-25 disabled:hover:text-gray-500" disabled>LAP</button>
+            
+           
+            <button id="btn-start" class="bg-blue-600 hover:bg-blue-700 text-white text-2xl md:text-3xl font-bold rounded-full w-32 h-32 md:w-40 md:h-40 flex items-center justify-center shadow-lg transition-all flex-shrink-0">START</button>
+            <button id="btn-pause" class="bg-cyan-500 hover:bg-cyan-600 text-white text-2xl md:text-3xl font-bold rounded-full w-32 h-32 md:w-40 md:h-40 flex items-center justify-center shadow-lg transition-all flex-shrink-0 hidden">PAUSE</button>
+            
+            
+            <button id="btn-reset" class="text-gray-500 hover:text-white text-xl md:text-2xl font-bold tracking-wider transition-all disabled:opacity-25 disabled:hover:text-gray-500" disabled>RESET</button>
+        </div>
+
+        
+        <div id="laps-container" class="w-full max-w-md max-h-40 overflow-y-auto bg-transparent rounded-lg">
+            <ul id="laps-list" class="text-lg">
+              
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const centisecondsEl = document.getElementById('centiseconds');
+        
+        const btnStart = document.getElementById('btn-start');
+        const btnPause = document.getElementById('btn-pause');
+        const btnReset = document.getElementById('btn-reset');
+        const btnLap = document.getElementById('btn-lap');
+        const lapsList = document.getElementById('laps-list');
+
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval;
+        let isRunning = false;
+        let lapCounter = 1;
+
+        function updateDisplay() {
+            elapsedTime = Date.now() - startTime;
+            const totalMilliseconds = elapsedTime;
+            const totalSeconds = Math.floor(totalMilliseconds / 1000);
+            const totalMinutes = Math.floor(totalSeconds / 60);
+
+            const displayMinutes = String(totalMinutes % 60).padStart(2, '0');
+            const displaySeconds = String(totalSeconds % 60).padStart(2, '0');
+            const displayCentiseconds = String(Math.floor((totalMilliseconds % 1000) / 10)).padStart(2, '0');
+
+            minutesEl.textContent = displayMinutes;
+            secondsEl.textContent = displaySeconds;
+            centisecondsEl.textContent = displayCentiseconds;
+        }
+
+        function startStopwatch() {
+            if (isRunning) return;
+            isRunning = true;
+
+            startTime = Date.now() - elapsedTime;
+            timerInterval = setInterval(updateDisplay, 10);
+
+            btnStart.classList.add('hidden');
+            btnPause.classList.remove('hidden');
+            btnLap.disabled = false;
+            btnReset.disabled = true;
+        }
+
+        function pauseStopwatch() {
+            if (!isRunning) return;
+            isRunning = false;
+
+            clearInterval(timerInterval);
+
+            btnStart.classList.remove('hidden');
+            btnStart.textContent = 'RESUME';
+            btnPause.classList.add('hidden');
+            btnLap.disabled = true;
+            btnReset.disabled = false;
+        }
+
+        function resetStopwatch() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            
+            elapsedTime = 0;
+            startTime = 0;
+            lapCounter = 1;
+            
+            minutesEl.textContent = '00';
+            secondsEl.textContent = '00';
+            centisecondsEl.textContent = '00';
+            lapsList.innerHTML = '';
+
+            btnStart.classList.remove('hidden');
+            btnStart.textContent = 'START';
+            btnPause.classList.add('hidden');
+            btnLap.disabled = true;
+            btnReset.disabled = true;
+        }
+
+        function recordLap() {
+            if (!isRunning) return;
+
+            const formatLapTime = (time) => {
+                const totalMilliseconds = time;
+                const totalSeconds = Math.floor(totalMilliseconds / 1000);
+                const totalMinutes = Math.floor(totalSeconds / 60);
+                const displayMinutes = String(totalMinutes % 60).padStart(2, '0');
+                const displaySeconds = String(totalSeconds % 60).padStart(2, '0');
+                const displayCentiseconds = String(Math.floor((totalMilliseconds % 1000) / 10)).padStart(2, '0');
+                return `${displayMinutes}:${displaySeconds}<span class="text-sm text-gray-400">.${displayCentiseconds}</span>`;
+            };
+
+            const lapTime = formatLapTime(elapsedTime);
+            
+            const li = document.createElement('li');
+            li.className = 'lap-item flex justify-between items-center p-3';
+            
+            const lapNumberSpan = document.createElement('span');
+            lapNumberSpan.className = 'text-gray-400 font-medium';
+            lapNumberSpan.textContent = `Lap ${lapCounter}`;
+            
+            const lapTimeSpan = document.createElement('span');
+            lapTimeSpan.className = 'font-timer text-white';
+            lapTimeSpan.innerHTML = lapTime;
+
+            li.appendChild(lapNumberSpan);
+            li.appendChild(lapTimeSpan);
+            
+            lapsList.prepend(li);
+            
+            lapCounter++;
+        }
+
+        btnStart.addEventListener('click', startStopwatch);
+        btnPause.addEventListener('click', pauseStopwatch);
+        btnReset.addEventListener('click', resetStopwatch);
+        btnLap.addEventListener('click', recordLap);
+    </script>
+</body>
+</html>
+
